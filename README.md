@@ -1,7 +1,7 @@
 <!-- markdownlint-disable -->
 <div align="center">
 
-<img alt="LOGO" src="https://raw.githubusercontent.com/Radekyspec/StartLive/master/docs/images/icon_left.png" width="256" height="256" />
+<img alt="StartLive for Linux" src="startlive/resources/startlive.svg" width="128" height="128" />
 
 # StartLive
 
@@ -11,26 +11,52 @@ streaming.
 Download / Update / Q&A QQ Group: <a href="https://qm.qq.com/q/fPBktdfdrG">
 1022778201</a>
 
-<a href="https://github.com/Radekyspec/StartLive/blob/master/docs/README_zh.md">
+<a href="docs/README_zh.md">
 🇨🇳 简体中文版</a>
 
 </div>
 <!-- markdownlint-restore -->
 
+## Linux packages
+
+Open the latest successful [Linux packages run](https://github.com/pgs666/StartLive/actions/workflows/linux.yml)
+and download the artifact matching `uname -m`. Each archive contains a DEB, RPM,
+Arch Linux package, AppImage and SHA-256 checksums. See the
+[installation instructions in Chinese](docs/README_zh.md#linux-安装包).
+
+| Architecture | Minimum glibc | Debian architecture |
+| --- | --- | --- |
+| x86_64 | 2.34 | amd64 |
+| aarch64 | 2.39 | arm64 |
+
+StartLive bundles Python 3.12, Qt, the PK dependencies and the native OBS plugin.
+Use a desktop session with a Secret Service keyring. Start the application from
+the desktop menu or run `startlive`. The Linux icon is part of the GPL codebase.
+
+To build locally, use a native Linux machine with Python 3.11+, curl, tar,
+binutils, CMake 3.28+, Ninja, a C++17 compiler, OBS and Qt 6 development files,
+desktop-file-utils and squashfs-tools. The [workflow](.github/workflows/linux.yml)
+lists Ubuntu build dependencies and tests. Downloads are verified against
+the checksums and wheel hashes in [packaging/linux](packaging/linux).
+
+```sh
+python3 packaging/linux/build.py 1.4.0 --release 1
+cd "dist/linux/$(uname -m)"
+sha256sum -c "SHA256SUMS-$(uname -m)"
+```
+
 ## Disclaimer
 
 - This software is open-sourced under
   the [GNU General Public License 3.0](https://www.gnu.org/licenses/gpl-3.0.en.html).
-- The software **logo is not licensed under GPL-3.0**. All rights are reserved
+- The original upstream **logo is not licensed under GPL-3.0**. All rights are reserved
   by the artist [花漫酱](https://space.bilibili.com/49468802) and the software
   developer. You may not claim GPL-3.0 authorization to use the logo without
   permission, nor use it for any commercial purpose without authorization.
 
-### Download via Releases
+### Upstream Windows and macOS releases
 
-Download link: *
-*[Click here to download](https://github.com/Radekyspec/StartLive/releases/latest)
-**
+[Download from upstream](https://github.com/Radekyspec/StartLive/releases/latest)
 
 ### Install via Windows Package Manager (winget)
 

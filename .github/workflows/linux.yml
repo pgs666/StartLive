@@ -70,12 +70,15 @@ jobs:
           sha256sum --check "SHA256SUMS-$ARCH"
           test "$(dpkg-deb --field ./*.deb Architecture)" = "$DEB_ARCH"
           test "$(rpm -qp --qf '%{ARCH}' ./*.rpm)" = "$ARCH"
+          rpm -qp --licensefiles ./*.rpm | grep -Fx /usr/share/licenses/startlive/LICENSE
           tar --zstd -xOf ./*.pkg.tar.zst .PKGINFO | grep -Fx "arch = $ARCH"
+          tar --zstd -xOf ./*.pkg.tar.zst usr/share/licenses/startlive/LICENSE | cmp - "$GITHUB_WORKSPACE/LICENSE"
           test "$(./*.AppImage --appimage-extract-and-run --version)" = "StartLive $VERSION+linux.$RELEASE"
 
       - name: Install the DEB and launch the desktop client offline
         run: |
           sudo apt-get install -y --no-install-recommends ./dist/linux/"$ARCH"/*.deb
+          cmp LICENSE /usr/share/doc/startlive/copyright
           test "$(startlive --version)" = "StartLive $VERSION+linux.$RELEASE"
           startlive --help
           ldd -r /usr/lib/startlive/lib/python3.12/site-packages/startlive/resources/obs-startlive-pk.so > obs-libraries.txt

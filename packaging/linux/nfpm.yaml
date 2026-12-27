@@ -21,7 +21,14 @@ contents:
     dst: /usr/share/icons/hicolor/scalable/apps/io.github.pgs666.StartLive.svg
   - src: usr/share/licenses/startlive/LICENSE
     dst: /usr/share/licenses/startlive/LICENSE
+    packager: rpm
     type: license
+  - src: usr/share/licenses/startlive/LICENSE
+    dst: /usr/share/licenses/startlive/LICENSE
+    packager: archlinux
+  - src: usr/share/licenses/startlive/LICENSE
+    dst: /usr/share/doc/startlive/copyright
+    packager: deb
 
 deb:
   compression: zstd
