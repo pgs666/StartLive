@@ -1,0 +1,120 @@
+name: startlive
+arch: ${PACKAGE_ARCH}
+platform: linux
+version: ${APP_VERSION}
+release: ${PACKAGE_RELEASE}
+section: video
+maintainer: pgs666 <pgs666@users.noreply.github.com>
+homepage: https://github.com/pgs666/StartLive
+description: Desktop application for managing Bilibili live streams with OBS
+license: GPL-3.0-only
+
+contents:
+  - src: usr/lib/startlive
+    dst: /usr/lib/startlive
+    type: tree
+  - src: usr/bin/startlive
+    dst: /usr/bin/startlive
+  - src: usr/share/applications/io.github.pgs666.StartLive.desktop
+    dst: /usr/share/applications/io.github.pgs666.StartLive.desktop
+  - src: usr/share/icons/hicolor/scalable/apps/io.github.pgs666.StartLive.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/io.github.pgs666.StartLive.svg
+  - src: usr/share/licenses/startlive/LICENSE
+    dst: /usr/share/licenses/startlive/LICENSE
+    type: license
+
+deb:
+  compression: zstd
+rpm:
+  compression: zstd
+  buildhost: startlive-linux
+archlinux:
+  packager: pgs666 <pgs666@users.noreply.github.com>
+
+overrides:
+  deb:
+    depends:
+      - libc6 (>= ${GLIBC_MIN})
+      - libstdc++6 (>= 11)
+      - libglib2.0-0t64 | libglib2.0-0
+      - libdbus-1-3
+      - libegl1
+      - libgl1
+      - libfontconfig1
+      - libgssapi-krb5-2
+      - libharfbuzz0b
+      - libpulse0
+      - libva-drm2
+      - libwayland-client0
+      - libwayland-cursor0
+      - libwayland-egl1
+      - libx11-xcb1
+      - libxext6
+      - libxrandr2
+      - libxkbcommon-x11-0
+      - libxcb-cursor0
+      - libxcb-glx0
+      - libxcb-icccm4
+      - libxcb-image0
+      - libxcb-keysyms1
+      - libxcb-randr0
+      - libxcb-render-util0
+      - libxcb-shape0
+      - libxcb-sync1
+      - libxcb-xfixes0
+      - libzstd1
+    recommends:
+      - gnome-keyring | kwallet6 | kwalletmanager
+  rpm:
+    # SONAMEs work across RPM distributions with different package names.
+    depends:
+      - glibc >= ${GLIBC_MIN}
+      - libstdc++.so.6(GLIBCXX_3.4.29)(64bit)
+      - libglib-2.0.so.0()(64bit)
+      - libdbus-1.so.3()(64bit)
+      - libEGL.so.1()(64bit)
+      - libGL.so.1()(64bit)
+      - libfontconfig.so.1()(64bit)
+      - libgssapi_krb5.so.2()(64bit)
+      - libharfbuzz.so.0()(64bit)
+      - libpulse.so.0()(64bit)
+      - libva-drm.so.2()(64bit)
+      - libwayland-client.so.0()(64bit)
+      - libwayland-cursor.so.0()(64bit)
+      - libwayland-egl.so.1()(64bit)
+      - libX11-xcb.so.1()(64bit)
+      - libXext.so.6()(64bit)
+      - libXrandr.so.2()(64bit)
+      - libxkbcommon-x11.so.0()(64bit)
+      - libxcb-cursor.so.0()(64bit)
+      - libxcb-icccm.so.4()(64bit)
+      - libxcb-image.so.0()(64bit)
+      - libxcb-keysyms.so.1()(64bit)
+      - libxcb-render-util.so.0()(64bit)
+      - libzstd.so.1()(64bit)
+  archlinux:
+    depends:
+      - glibc>=${GLIBC_MIN}
+      - gcc-libs
+      - glib2
+      - dbus
+      - libglvnd
+      - fontconfig
+      - krb5
+      - harfbuzz
+      - libpulse
+      - libva
+      - wayland
+      - libx11
+      - libxext
+      - libxrandr
+      - libxkbcommon-x11
+      - libxcb
+      - xcb-util-cursor
+      - xcb-util-image
+      - xcb-util-keysyms
+      - xcb-util-renderutil
+      - xcb-util-wm
+      - zstd
+    conflicts:
+      - startlive-git

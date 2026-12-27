@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=StartLive
+Name[zh_CN]=StartLive 开播器
+Comment=Manage Bilibili live streams and connect to OBS
+Comment[zh_CN]=管理哔哩哔哩直播并连接 OBS
+Exec=startlive
+Icon=io.github.pgs666.StartLive
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=OBS;Bilibili;Streaming;
+Keywords[zh_CN]=OBS;哔哩哔哩;B站;直播;开播;
+StartupWMClass=startlive

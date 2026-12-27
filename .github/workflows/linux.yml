@@ -1,0 +1,90 @@
+name: Linux packages
+
+on:
+  push:
+    branches: [linux]
+    paths:
+      - .github/workflows/linux.yml
+      - packaging/linux/**
+      - plugins/obs-startlive-pk/**
+      - startlive/**
+      - StartLive.py
+      - requirements.txt
+      - pyproject.toml
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Upstream version
+        default: '1.4.0'
+        required: true
+        type: string
+      release:
+        description: Linux package revision
+        default: '1'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and test ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            deb: amd64
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            deb: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ inputs.version || '1.4.0' }}
+      RELEASE: ${{ inputs.release || '1' }}
+      ARCH: ${{ matrix.arch }}
+      DEB_ARCH: ${{ matrix.deb }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build and test dependencies
+        run: |
+          test "$(uname -m)" = "$ARCH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build libobs-dev libsimde-dev qt6-base-dev \
+            libgl-dev libxkbcommon-dev desktop-file-utils squashfs-tools rpm zstd \
+            xvfb xauth fonts-noto-cjk
+
+      - name: Build DEB, RPM, Arch Linux and AppImage packages
+        run: python3 packaging/linux/build.py "$VERSION" --release "$RELEASE"
+
+      - name: Verify checksums, package architectures and portable launcher
+        working-directory: dist/linux/${{ matrix.arch }}
+        run: |
+          sha256sum --check "SHA256SUMS-$ARCH"
+          test "$(dpkg-deb --field ./*.deb Architecture)" = "$DEB_ARCH"
+          test "$(rpm -qp --qf '%{ARCH}' ./*.rpm)" = "$ARCH"
+          tar --zstd -xOf ./*.pkg.tar.zst .PKGINFO | grep -Fx "arch = $ARCH"
+          test "$(./*.AppImage --appimage-extract-and-run --version)" = "StartLive $VERSION+linux.$RELEASE"
+
+      - name: Install the DEB and launch the desktop client offline
+        run: |
+          sudo apt-get install -y --no-install-recommends ./dist/linux/"$ARCH"/*.deb
+          test "$(startlive --version)" = "StartLive $VERSION+linux.$RELEASE"
+          startlive --help
+          ldd -r /usr/lib/startlive/lib/python3.12/site-packages/startlive/resources/obs-startlive-pk.so > obs-libraries.txt
+          if grep -E 'not found|undefined symbol' obs-libraries.txt; then exit 1; fi
+          QT_QPA_PLATFORM=xcb timeout 60s xvfb-run -a /usr/lib/startlive/bin/python3.12 -IB packaging/linux/smoke.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: StartLive-${{ env.VERSION }}-${{ env.RELEASE }}-${{ matrix.arch }}
+          path: dist/linux/${{ matrix.arch }}/
+          if-no-files-found: error
+          compression-level: 0

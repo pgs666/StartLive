@@ -1,0 +1,6 @@
+482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad  cpython-3.12.16+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+377068f63325422b75679c9c1b3f9a73d5630ea545b289cfe4bc6b969dfd1c20  cpython-3.12.16+20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz
+494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15  nfpm_2.49.2_Linux_x86_64.tar.gz
+c8fbda66464c76d0dff238ac6edbca5d818c14b333a10611f7dd9a492b7cefde  nfpm_2.49.2_Linux_arm64.tar.gz
+2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  runtime-x86_64
+00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444  runtime-aarch64
