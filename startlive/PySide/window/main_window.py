@@ -1,6 +1,7 @@
 # module import
 from concurrent.futures import Future
 from pathlib import Path
+from sys import platform
 from threading import Thread
 from typing import Optional
 from warnings import catch_warnings, simplefilter
@@ -145,13 +146,15 @@ class MainWindow(SingleInstanceWindow):
         self._settings_page = SettingsPage(self)
         self.setGeometry(300, 200, 610, 470)
         self.tray_icon = QSystemTrayIcon(self)
-        # https://nuitka.net/user-documentation/common-issue-solutions.html#onefile-finding-files
+        self._default_tray_icon = (
+            QApplication.windowIcon() if platform == "linux"
+            else QIcon(str(self._resources_path / "icon_left.ico"))
+        )
         if app_state.app_settings["custom_tray_icon"]:
             self.tray_icon.setIcon(QIcon(
                 str(app_state.app_settings["custom_tray_icon"])))
         else:
-            self.tray_icon.setIcon(QIcon(
-                str(self._resources_path / "icon_left.ico")))
+            self.tray_icon.setIcon(self._default_tray_icon)
         if app_state.app_settings["custom_tray_hint"]:
             self.tray_icon.setToolTip(
                 app_state.app_settings["custom_tray_hint"])
@@ -498,9 +501,9 @@ class MainWindow(SingleInstanceWindow):
         painter.end()
 
     def changeEvent(self, event):
-        if event.type() == QEvent.Type.WindowStateChange:
-            if self.isMinimized():
-                QTimer.singleShot(0, self.hide)  # 延迟隐藏窗口
+        if (event.type() == QEvent.Type.WindowStateChange and self.isMinimized()
+                and QSystemTrayIcon.isSystemTrayAvailable()):
+            QTimer.singleShot(0, self.hide)
         super().changeEvent(event)
 
     def closeEvent(self, event):
@@ -560,8 +563,7 @@ class MainWindow(SingleInstanceWindow):
     @Slot()
     def _on_delete_app_settings(self):
         self._settings_page.reset_default()
-        self.tray_icon.setIcon(QIcon(
-            str(self._resources_path / "icon_left.ico")))
+        self.tray_icon.setIcon(self._default_tray_icon)
         self.tray_icon.setToolTip("你所热爱的 就是你的生活")
         QMessageBox.information(self, "设置清空", "APP设置清除成功\n"
                                                   "字体相关设置需要重启生效")
@@ -621,7 +623,8 @@ class MainWindow(SingleInstanceWindow):
     @Slot(str)
     def switch_tray_icon(self, icon_path: str):
         app_state.app_settings["custom_tray_icon"] = icon_path
-        self.tray_icon.setIcon(QIcon(icon_path))
+        icon = QIcon(icon_path) if icon_path else self._default_tray_icon
+        self.tray_icon.setIcon(icon)
 
     def switch_tray_hint(self, hint: str):
         app_state.app_settings["custom_tray_hint"] = hint

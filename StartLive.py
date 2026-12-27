@@ -82,17 +82,18 @@ def main() -> int:
     if MainWindow.is_another_instance_running():
         return 0
 
-    if system() == "Windows":
-        font_size = 9
-        icon_file = "icon_left.ico"
-    else:
-        font_size = 12
-        icon_file = "icon_left_macOS.ico"
-
     first_run = _velopack_first_run or args.squirrel_first_run
 
     enable_hi_dpi()
-    app = QApplication([sys.argv[0], *qt_args])
+    platform = system()
+    # Match both X11 WM_CLASS and the Wayland application ID to the launcher.
+    program = parser.prog if platform == "Linux" else sys.argv[0]
+    app = QApplication([program, *qt_args])
+    if platform == "Linux":
+        app.setDesktopFileName("io.github.pgs666.StartLive")
+        icon_file = "startlive.svg"
+    else:
+        icon_file = "icon_left.ico" if platform == "Windows" else "icon_left_macOS.ico"
     # %LocalAppData%/StartLive/current/ in velopack and
     # %LocalAppData%/StartLive/app-x.y.z/ in squirrel.windows
     base_path = Path(__file__).resolve().parent
@@ -107,12 +108,12 @@ def main() -> int:
             and (custom_font := QFont()).fromString(font)
     ):
         app.setFont(custom_font)
-    else:
+    elif platform != "Linux":
         app.setFont(
             QFont(
                 "Open Sans,.AppleSystemUIFont,Helvetica,"
                 "Arial,MS Shell Dlg,sans-serif",
-                font_size,
+                9 if platform == "Windows" else 12,
             )
         )
 

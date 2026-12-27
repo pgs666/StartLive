@@ -365,7 +365,7 @@ bool obs_module_load(void)
 void obs_module_post_load(void)
 {
     bridge_capture = new Bridge();
-    capture_action = static_cast<QAction *>(obs_frontend_add_tools_menu_qaction(u8"StartLive PK 采集：已关闭"));
+    capture_action = static_cast<QAction *>(obs_frontend_add_tools_menu_qaction("StartLive PK 采集：已关闭"));
     if (capture_action) {
         capture_action->setEnabled(bridge_capture != nullptr);
         QObject::connect(capture_action, &QAction::triggered, capture_action, [] { toggle_bridge(nullptr); });

@@ -1,7 +1,19 @@
+from pathlib import Path
+from sys import platform
+
+from PySide6.QtCore import QStandardPaths
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QMainWindow, QMessageBox
 
 from startlive.core.constant import LOCAL_SERVER_NAME
+
+
+def _server_name() -> str:
+    if platform != "linux":
+        return LOCAL_SERVER_NAME
+    runtime = QStandardPaths.writableLocation(
+        QStandardPaths.StandardLocation.RuntimeLocation)
+    return str(Path(runtime) / LOCAL_SERVER_NAME) if runtime else LOCAL_SERVER_NAME
 
 
 class SingleInstanceWindow(QMainWindow):
@@ -9,9 +21,10 @@ class SingleInstanceWindow(QMainWindow):
         super().__init__()
         self._server = QLocalServer(self)
         # 清除可能残留的 socket 文件
-        QLocalServer.removeServer(LOCAL_SERVER_NAME)
+        name = _server_name()
+        QLocalServer.removeServer(name)
 
-        if not self._server.listen(LOCAL_SERVER_NAME):
+        if not self._server.listen(name):
             QMessageBox.critical(self, "应用初始化", "启动本地服务失败！")
         else:
             self._server.newConnection.connect(self._handle_new_connection)
@@ -38,7 +51,7 @@ class SingleInstanceWindow(QMainWindow):
     def is_another_instance_running():
         """尝试连接到现有实例"""
         socket = QLocalSocket()
-        socket.connectToServer(LOCAL_SERVER_NAME)
+        socket.connectToServer(_server_name())
         if socket.waitForConnected(50):
             socket.write(b"ACTIVATE")
             socket.flush()

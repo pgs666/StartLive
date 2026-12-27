@@ -8,6 +8,11 @@ from ..constant import CacheType
 _cache_dir: dict[CacheType, Path] = {}
 
 
+def _xdg_home(variable: str, default: str) -> Path:
+    path = Path(environ.get(variable, ""))
+    return path if path.is_absolute() else Path.home() / default
+
+
 def cache_base_dir(kind: CacheType) -> Path:
     if kind in _cache_dir:
         return Path(_cache_dir[kind])
@@ -25,7 +30,15 @@ def cache_base_dir(kind: CacheType) -> Path:
                 _base_dir = Path.cwd().resolve()
         _base_dir = _base_dir / kind
     elif _arch == "Linux":
-        _base_dir = Path.home() / ".cache" / "StartLive" / kind
+        if kind == CacheType.CONFIG:
+            _base_dir = _xdg_home("XDG_CONFIG_HOME", ".config") / "StartLive"
+            # Keep existing users' preferences in place until they move them.
+            legacy = Path.home() / ".cache" / "StartLive" / kind
+            if not _base_dir.exists() and legacy.is_dir():
+                _base_dir = legacy
+        else:
+            _base_dir = (_xdg_home("XDG_STATE_HOME", ".local/state")
+                         / "StartLive" / kind)
     elif _arch == "Darwin":
         if kind == CacheType.CONFIG:
             _base_dir = Path.home() / "Library" / "Application Support" / "StartLive"
